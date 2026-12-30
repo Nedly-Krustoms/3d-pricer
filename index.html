@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>3D Pricer</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="3D Pricer">
+<style>
+body{margin:0}[hidden]{display:none!important}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161415);--ink:light-dark(#1a1516,#f6f1f1);--dim:light-dark(#665c5e,#b5a9ab);--box:light-dark(#f3f0f0,#272324);--line:light-dark(#8b8082,#7d7274);--red:#c8202b;--redtext:light-dark(#b31722,#ff8b8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,Arial,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.wrap,.top{max-width:1080px;margin:auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{padding-block:8px}
+header{display:flex;align-items:center;min-height:36px;--claude-background:transparent}
+h1{font-size:17px;font-weight:700;margin:0;flex:1}
+h2{font-size:21px;line-height:1.15;margin:0 0 12px;font-weight:750}
+#calc{display:grid;gap:22px}
+.price{background:var(--red);color:#fff;border-radius:14px;padding:14px 18px 16px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:2;align-self:start}
+#total{font-size:clamp(46px,13vw,76px);font-weight:800;font-stretch:118%;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bar{display:flex;height:10px;gap:2px;margin:12px 0 10px;border-radius:3px;overflow:hidden;background:#8f121b}
+.bar i{display:block}
+.bar i:nth-child(1),.k1::before{background:#fff}.bar i:nth-child(2),.k2::before{background:#ffc2a8}.bar i:nth-child(3),.k3::before{background:#ff8d7a}
+.split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.split dt{font-size:13px;display:flex;align-items:center;gap:6px}.split dt::before{content:"";width:9px;height:9px;flex:none;border-radius:2px}
+.split dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+#note{margin:8px 0 0;font-size:14px}#note:empty{display:none}
+fieldset{border:0;margin:0;padding:0}
+form,.set{display:grid;gap:16px}
+label,legend{font-weight:650;padding:0;margin-bottom:6px;display:block}
+label small,legend small{font-weight:400;color:var(--dim);font-size:14px}
+input,select{width:100%;height:52px;border:1.5px solid var(--line);border-radius:9px;background:var(--box);color:var(--ink);font:600 19px Archivo,Arial,sans-serif;padding:0 14px}
+.info input,#q{font-size:17px;font-weight:500}
+:focus-visible{outline:3px solid light-dark(#1a1516,#fff);outline-offset:2px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.u{position:relative;display:block}.u input{padding-right:58px}.u span{position:absolute;right:14px;top:14px;color:var(--dim);pointer-events:none}
+.u.pre input{padding-left:30px;padding-right:12px}.u.pre span{left:14px;right:auto}
+button{font:700 16px Archivo,Arial,sans-serif;min-height:48px;border-radius:9px;border:1.5px solid var(--line);background:none;color:var(--ink);padding:0 16px;cursor:pointer}
+button.main{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .main{flex:1}
+.msg{min-height:24px;margin:0;color:var(--dim);font-size:15px}.msg.bad{color:var(--redtext);font-weight:600}
+#editing{background:var(--box);border-radius:9px;padding:12px 14px}#editing p{margin:0 0 10px}
+nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+nav button{flex:1;max-width:220px;border:0;min-height:52px}
+nav [aria-current=page]{background:var(--red);color:#fff}
+#list{list-style:none;margin:14px 0 0;padding:0}
+#list li{border-top:1px solid var(--line)}
+.item{width:100%;height:auto;border:0;border-radius:0;padding:14px 0;display:flex;gap:14px;text-align:start;font-weight:400;align-items:baseline}
+.item>span{flex:1;overflow-wrap:anywhere}.item b{font-size:18px;display:block}.item em{font-style:normal;color:var(--dim);font-size:14px;display:block}
+.item strong{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.more{padding:0 0 16px}.more p{margin:0 0 12px}
+.mat{display:grid;grid-template-columns:minmax(0,1fr) 104px 48px;gap:8px;margin-bottom:8px}.mat button{padding:0;font-size:22px}
+.mat input{font-size:17px}
+#help{min-height:36px;padding:0 14px;font-size:15px;margin-right:8px}
+#tour{position:fixed;z-index:6;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:16px 18px;box-shadow:0 6px 24px #0006}
+#tour h2{margin:0 0 4px;font-size:19px}#tour p{margin:0 0 12px}#tour small{font-size:14px;opacity:.8}
+#tour .row{align-items:center}#tour .row small{flex:1}#tour button{color:inherit;border-color:currentColor;min-height:44px}#tour button.main{color:#fff;border-color:var(--red)}
+#tour :focus-visible{outline-color:var(--bg)}
+body.touring{padding-bottom:70vh}
+.spot{outline:3px solid var(--redtext);outline-offset:7px;border-radius:9px;scroll-margin-top:215px}.price.spot{outline-color:var(--ink);outline-offset:3px;border-radius:14px}
+@media(min-width:680px){.spot{scroll-margin-top:60px}#calc{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px}.set{grid-template-columns:1fr 1fr;gap:16px 24px}#total{font-size:clamp(46px,7.6vw,80px)}}
+</style>
+</head>
+<body>
+<div class="top"><header><h1>3D Pricer</h1><button type="button" id="help">Help</button></header></div>
+<main class="wrap">
+<section id="calc">
+  <div class="price">
+    <div id="total" role="status">$0.00</div>
+    <div class="bar" aria-hidden="true"><i id="b1"></i><i id="b2"></i><i id="b3"></i></div>
+    <dl class="split"><div><dt class="k1">Filament</dt><dd id="d1"></dd></div><div><dt class="k2">Printer</dt><dd id="d2"></dd></div><div><dt class="k3">Design</dt><dd id="d3"></dd></div></dl>
+    <p id="note"></p>
+  </div>
+  <form id="form" autocomplete="off">
+    <div id="editing" hidden><p id="editText"></p><div class="row"><button type="button" id="today">Use current rates</button><button type="button" id="cancel">Stop editing</button></div></div>
+    <fieldset><legend>Print time</legend><div class="pair">
+      <span class="u"><input id="ph" inputmode="decimal" aria-label="Print hours"><span>hr</span></span>
+      <span class="u"><input id="pm" inputmode="decimal" aria-label="Print minutes"><span>min</span></span></div></fieldset>
+    <div><label for="mat">Material</label><select id="mat"></select></div>
+    <div><label for="g">Material amount</label><span class="u"><input id="g" inputmode="decimal"><span>grams</span></span></div>
+    <fieldset><legend>Design time <small>blank means no charge</small></legend><div class="pair">
+      <span class="u"><input id="dh" inputmode="decimal" aria-label="Design hours"><span>hr</span></span>
+      <span class="u"><input id="dm" inputmode="decimal" aria-label="Design minutes"><span>min</span></span></div></fieldset>
+    <div class="info" style="display:grid;gap:14px;margin-top:10px">
+      <h2 style="margin:0">Save this quote</h2>
+      <div><label for="inv">Invoice number <small>4 digits, optional</small></label><input id="inv" inputmode="numeric" maxlength="4"></div>
+      <div><label for="name">Customer <small>optional</small></label><input id="name" maxlength="120"></div>
+      <div><label for="car">Vehicle <small>optional</small></label><input id="car" maxlength="120"></div>
+      <div><label for="part">Part <small>optional</small></label><input id="part" maxlength="300"></div>
+    </div>
+    <div class="row"><button class="main" id="save">Save quote</button><button type="button" id="clear">Clear</button></div>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+</section>
+<section id="saved" hidden>
+  <h2>Saved quotes</h2>
+  <p>Quotes stay on this device.</p>
+  <label for="q">Search invoice, customer, vehicle or part</label><input id="q" type="search">
+  <p class="msg" id="smsg" role="status" style="margin-top:12px">Loading saved quotes…</p>
+  <ul id="list"></ul>
+</section>
+<section id="settings" hidden>
+  <h2>Rates</h2>
+  <form id="sform">
+    <div class="set">
+      <div><label for="s_print">Printer time, per hour</label><span class="u pre"><span>$</span><input id="s_print" inputmode="decimal"></span></div>
+      <div><label for="s_labor">Design time, per hour</label><span class="u pre"><span>$</span><input id="s_labor" inputmode="decimal"></span></div>
+      <div><label for="s_markup">Filament markup <small>200% charges 3 times cost</small></label><span class="u"><input id="s_markup" inputmode="decimal"><span>%</span></span></div>
+      <div><label for="s_min">Minimum per job</label><span class="u pre"><span>$</span><input id="s_min" inputmode="decimal"></span></div>
+    </div>
+    <div><h2 style="margin-top:12px">Filament, price per 1 kg spool</h2><div id="mats"></div><button type="button" id="addmat">Add filament</button></div>
+    <button class="main" id="ssave" disabled>Save settings</button>
+    <p class="msg" id="setmsg" role="status">Loading settings…</p>
+  </form>
+</section>
+</main>
+<div id="tour" role="dialog" aria-labelledby="tt" aria-describedby="tp" hidden><h2 id="tt"></h2><p id="tp"></p><div class="row"><small id="tn"></small><button type="button" id="tclose">Close</button><button type="button" id="tback">Back</button><button type="button" class="main" id="tnext">Next</button></div></div>
+<nav aria-label="Pages"><button data-tab="calc" aria-current="page">Quote</button><button data-tab="saved">Saved</button><button data-tab="settings">Settings</button></nav>
+<script>
+// Keeps quotes and settings in this browser only.
+{
+const KEY='3d-pricer';let S={},L=[];
+const pull=()=>{try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch{}};
+const put=()=>{localStorage.setItem(KEY,JSON.stringify(S))};
+pull();
+const fire=()=>L.forEach(f=>f());
+const change=async f=>{pull();const old=JSON.stringify(S);f();try{put()}catch(e){S=JSON.parse(old);throw e}fire()};
+const snap=k=>({id:k.split('/')[1],exists:k in S,data:()=>S[k],metadata:{fromCache:false}});
+const col=n=>{const c={orderBy:()=>c,limit:()=>c,
+  add:d=>change(()=>{S[n+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)]=d}),
+  onSnapshot(f){const g=()=>{const docs=Object.keys(S).filter(k=>k.startsWith(n+'/')).map(snap).sort((a,b)=>b.data().at-a.data().at);f({docs,empty:!docs.length,metadata:{fromCache:false}})};L.push(g);g()}};return c};
+const db={collection:col,doc:k=>({set:d=>change(()=>{S[k]=d}),delete:()=>change(()=>{delete S[k]}),onSnapshot(f){const g=()=>f(snap(k));L.push(g);g()}})};
+window.claude={use:async()=>db};
+addEventListener('storage',e=>{if(e.key===KEY){pull();fire()}});
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const STD={print:5,labor:125,markup:200,min:25,mats:[['PLA',20],['PETG',20],['ASA',28],['PETG carbon fiber',35],['ASA carbon fiber',37],['Nylon carbon fiber (PA6-CF)',80]].map(([n,p])=>({n,p}))};
+const F=['ph','pm','g','dh','dm','inv','name','car','part'];
+let rates=STD,quoteRates=null,edit=null,db=null,quotes=[],open=null,asking=null,dirty=false,busy=false;
+const R=()=>quoteRates||rates;
+const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return n>0&&isFinite(n)?n:0};
+const cash=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const cents=n=>Math.round((n+1e-9)*100)/100;
+const say=(id,t,bad)=>{$(id).textContent=t;$(id).classList.toggle('bad',!!bad)};
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const day=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const mins=m=>{const h=Math.floor(m/60),r=Math.round((m-h*60)*10)/10;return [h?h+' hr':'',r?r+' min':''].filter(Boolean).join(' ')||'none'};
+
+function price(i,r){
+  const spool=(r.mats.find(m=>m.n===i.mat)||{p:0}).p;
+  const filament=cents(i.g/1000*spool*(1+r.markup/100)),printer=cents(i.pmin/60*r.print),design=cents(i.dmin/60*r.labor);
+  const sum=cents(filament+printer+design),any=i.g||i.pmin||i.dmin;
+  return {filament,printer,design,sum,total:any?Math.max(sum,r.min):0};
+}
+const read=()=>({pmin:num($('ph').value)*60+num($('pm').value),dmin:num($('dh').value)*60+num($('dm').value),g:num($('g').value),mat:$('mat').value});
+function draw(){
+  const p=price(read(),R());
+  $('total').textContent=cash(p.total);
+  [p.filament,p.printer,p.design].forEach((v,i)=>{$('d'+(i+1)).textContent=cash(v);$('b'+(i+1)).style.width=(p.sum?v/p.sum*100:0)+'%'});
+  $('note').textContent=p.total>p.sum?`Comes to ${cash(p.sum)}, raised to your ${cash(R().min)} minimum.`:'';
+}
+function fillMats(want){
+  const s=$('mat'),keep=want??s.value;
+  s.replaceChildren(...R().mats.map(m=>{const o=el('option','',m.n);o.value=m.n;return o}));
+  if(R().mats.some(m=>m.n===keep))s.value=keep;
+  draw();
+}
+function tab(t){
+  for(const s of ['calc','saved','settings'])$(s).hidden=s!==t;
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function editBar(){
+  $('editing').hidden=!edit;$('save').textContent=edit?'Update quote':'Save quote';
+  if(edit)$('editText').textContent=quoteRates?`Editing the quote from ${day(edit.at)}, at the rates it was saved with.`:`Editing the quote from ${day(edit.at)}, at current rates.`;
+}
+function clear(){F.forEach(f=>$(f).value='');edit=quoteRates=null;editBar();fillMats()}
+$('form').addEventListener('input',()=>{draw();say('msg','')});
+$('clear').onclick=()=>{clear();say('msg','')};
+$('cancel').onclick=()=>{clear();say('msg','')};
+$('today').onclick=()=>{quoteRates=null;editBar();fillMats();if(edit&&$('mat').value!==edit.mat)say('msg',`${edit.mat} is no longer in your filament list. Check the material.`,true)};
+const why=e=>e?.code==='quota_exceeded'?'Storage is full. Delete some old quotes and try again.':'Not saved. This browser is blocking storage. Turn off private browsing and try again.';
+$('form').onsubmit=async ev=>{
+  ev.preventDefault();if(busy)return;
+  const i=read(),t={inv:$('inv').value.trim(),name:$('name').value.trim(),car:$('car').value.trim(),part:$('part').value.trim()};
+  if(!i.g&&!i.pmin&&!i.dmin)return say('msg','Enter a print time, grams or design time first.',true);
+  if(t.inv&&!/^\d{4}$/.test(t.inv))return say('msg','The invoice number needs 4 digits, or leave it blank.',true);
+  if(!db)return say('msg','Saving isn\'t available right now. Make sure you\'re signed in to Claude, then reload.',true);
+  const r=JSON.parse(JSON.stringify(R())),data={...i,...t,...price(i,r),rates:r,at:edit?edit.at:Date.now()};
+  busy=true;$('save').disabled=true;say('msg','Saving…');
+  try{
+    if(edit)await db.doc('quotes/'+edit.id).set(data);else await db.collection('quotes').add(data);
+    const was=edit;clear();say('msg',`${was?'Updated':'Saved'}${t.name?' for '+t.name:''} at ${cash(data.total)}.`);
+  }catch(e){say('msg',why(e),true)}
+  busy=false;$('save').disabled=false;
+};
+function load(q){
+  edit=q;quoteRates=q.rates||null;
+  const put=(h,m,v)=>{const H=Math.floor(v/60),M=Math.round((v-H*60)*100)/100;$(h).value=H||'';$(m).value=M||''};
+  put('ph','pm',q.pmin||0);put('dh','dm',q.dmin||0);$('g').value=q.g||'';
+  for(const f of ['inv','name','car','part'])$(f).value=q[f]||'';
+  editBar();fillMats(q.mat);say('msg','');tab('calc');
+}
+function list(){
+  const words=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const hits=quotes.filter(q=>{const s=[q.inv,q.name,q.car,q.part].join(' ').toLowerCase();return words.every(w=>s.includes(w))});
+  say('smsg',!quotes.length?'No quotes saved yet. Price a part on the Quote tab and save it.':!hits.length?'No saved quote matches that.':hits.length===1?'1 quote':hits.length+' quotes');
+  $('list').replaceChildren(...hits.map(q=>{
+    const li=el('li'),b=el('button','item'),s=el('span');
+    s.append(el('b','',q.name||'No name'),el('span','',[q.car,q.part].filter(Boolean).join(', ')),el('em','',(q.inv?`Invoice ${q.inv}, `:'')+day(q.at)));
+    b.append(s,el('strong','',cash(Number(q.total)||0)));b.setAttribute('aria-expanded',open===q.id);
+    b.onclick=()=>{open=open===q.id?null:q.id;asking=null;list()};
+    li.append(b);
+    if(open===q.id){
+      const m=el('div','more'),row=el('div','row'),n=k=>cash(Number(q[k])||0);
+      m.append(el('p','',`Filament ${n('filament')} (${q.g||0} g ${q.mat||''}). Printer ${n('printer')} (${mins(q.pmin||0)}). Design ${n('design')} (${mins(q.dmin||0)}).`+(q.total>q.sum?' Raised to the job minimum.':'')));
+      if(asking===q.id){
+        const y=el('button','main','Delete for good'),k=el('button','','Keep it');
+        y.onclick=async()=>{y.disabled=true;try{await db.doc('quotes/'+q.id).delete();if(edit?.id===q.id)clear();open=asking=null}catch(e){asking=null;list();say('smsg','Couldn\'t delete that quote. You may need edit access, or a better connection.',true)}};
+        k.onclick=()=>{asking=null;list()};row.append(y,k);
+      }else{
+        const e=el('button','','Edit'),d=el('button','','Delete');
+        e.onclick=()=>load(q);d.onclick=()=>{asking=q.id;list()};row.append(e,d);
+      }
+      m.append(row);li.append(m);
+    }
+    return li;
+  }));
+}
+$('q').oninput=list;
+const up=(id,s)=>$(id).closest(s);
+const TOUR=[
+  ['calc',()=>up('ph','fieldset'),'Enter the print time','Use the time your slicer shows. Fill in hours, minutes or both.'],
+  ['calc',()=>$('mat').parentNode,'Pick the material','Each filament has its own price, so choose the one you are printing with.'],
+  ['calc',()=>up('g','div'),'Enter the grams','Your slicer shows this too. Include supports and waste.'],
+  ['calc',()=>up('dh','fieldset'),'Add design time for custom work','Leave it blank and design is not charged.'],
+  ['calc',()=>document.querySelector('.price'),'Read the price','It updates as you type. Small jobs are raised to the minimum charge.'],
+  ['calc',()=>document.querySelector('.info'),'Save the quote','Add an invoice number, customer, vehicle or part if you want. Any of them can stay blank. Then press Save quote.'],
+  ['saved',()=>$('q'),'Find it later','Search by invoice number, customer, vehicle or part. Tap a quote to see the details, edit it or delete it.'],
+  ['settings',()=>$('sform').querySelector('.set'),'Change your rates here','Set the hourly rates, markup, minimum and filament prices, then press Save settings.']];
+let step=-1;
+function tour(n){
+  document.querySelector('.spot')?.classList.remove('spot');
+  const on=n>=0&&n<TOUR.length;step=on?n:-1;
+  $('tour').hidden=!on;document.body.classList.toggle('touring',on);
+  if(!on){tab('calc');$('help').focus({preventScroll:true});return}
+  const [t,target,h,p]=TOUR[n];tab(t);
+  $('tt').textContent=h;$('tp').textContent=p;$('tn').textContent=`${n+1} of ${TOUR.length}`;
+  $('tback').hidden=!n;$('tnext').textContent=n===TOUR.length-1?'Done':'Next';
+  const e=target();e.classList.add('spot');
+  if(e.classList.contains('price'))scrollTo(0,0);else e.scrollIntoView({block:'start'});
+  $('tnext').focus({preventScroll:true});
+}
+$('help').onclick=()=>tour(0);$('tnext').onclick=()=>tour(step+1);$('tback').onclick=()=>tour(step-1);$('tclose').onclick=()=>tour(-1);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&step>=0)tour(-1)});
+function matRow(m){
+  const d=el('div','mat'),a=el('input'),u=el('span','u pre'),p=el('input'),x=el('button','','×');
+  a.value=m.n;a.maxLength=60;a.setAttribute('aria-label','Filament name');p.value=m.p;p.inputMode='decimal';p.setAttribute('aria-label','Price per spool');
+  x.type='button';x.setAttribute('aria-label','Remove filament');x.onclick=()=>{d.remove();dirty=true;say('setmsg','Not saved yet.')};
+  u.append(el('span','','$'),p);d.append(a,u,x);return d;
+}
+function fillSettings(){for(const k of ['print','labor','markup','min'])$('s_'+k).value=rates[k];$('mats').replaceChildren(...rates.mats.map(matRow))}
+$('addmat').onclick=()=>{const r=matRow({n:'',p:''});$('mats').append(r);r.querySelector('input').focus();dirty=true};
+$('sform').oninput=()=>{dirty=true;say('setmsg','Not saved yet.')};
+$('sform').onsubmit=async ev=>{
+  ev.preventDefault();if(!db)return;
+  const n={};
+  for(const k of ['print','labor','markup','min']){const v=$('s_'+k).value.trim();if(!/^\d*\.?\d+$/.test(v))return say('setmsg','Every rate needs a number. Use 0 to turn one off.',true);n[k]=+v}
+  n.mats=[...$('mats').children].map(d=>{const [a,p]=d.querySelectorAll('input');return {n:a.value.trim(),p:num(p.value)}}).filter(m=>m.n||m.p);
+  if(!n.mats.length||n.mats.some(m=>!m.n||!m.p))return say('setmsg','Each filament needs a name and a price.',true);
+  if(new Set(n.mats.map(m=>m.n)).size<n.mats.length)return say('setmsg','Two filaments have the same name.',true);
+  $('ssave').disabled=true;say('setmsg','Saving…');
+  try{await db.doc('settings/rates').set(n);rates=n;dirty=false;fillSettings();fillMats();say('setmsg','Settings saved. New quotes use these rates.')}catch(e){say('setmsg',why(e),true)}
+  $('ssave').disabled=false;
+};
+async function connect(){
+  const timer=setTimeout(()=>{say('smsg','Still trying to reach your saved quotes. Check your connection.',true);say('setmsg','Still trying to load your settings. Showing the standard rates.',true)},10000);
+  db=await window.claude?.use?.('db')??null;
+  if(!db){clearTimeout(timer);say('smsg','Saved quotes need you to be signed in to Claude.',true);return say('setmsg','Sign in to Claude to change settings. Showing the standard rates.',true)}
+  db.doc('settings/rates').onSnapshot(s=>{
+    if(!s.exists&&s.metadata.fromCache)return;
+    if(s.exists)rates={...STD,...s.data()};
+    $('ssave').disabled=false;
+    if(!dirty){fillSettings();if(/^(Load|Still)/.test($('setmsg').textContent))say('setmsg','')}
+    if(!quoteRates)fillMats();
+  },()=>say('setmsg','Couldn\'t load your settings. Showing the standard rates. Reload to try again.',true));
+  db.collection('quotes').orderBy('at','desc').limit(1000).onSnapshot(s=>{
+    clearTimeout(timer);
+    if(s.empty&&s.metadata.fromCache)return;
+    quotes=s.docs.map(d=>({...d.data(),id:d.id}));list();
+  },()=>{clearTimeout(timer);say('smsg','Couldn\'t load saved quotes. Reload to try again.',true)});
+}
+function start(d){
+  fillSettings();
+  if(d?.v){edit=d.edit;quoteRates=d.qr;F.forEach(f=>$(f).value=d.v[f]||'');editBar()}
+  fillMats(d?.mat);connect();
+}
+window.claude?.hot?.snapshot?.(()=>({v:Object.fromEntries(F.map(f=>[f,$(f).value])),mat:$('mat').value,edit,qr:quoteRates}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

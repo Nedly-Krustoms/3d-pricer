@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>3D Pricer</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#161415">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="3D Pricer">
 <style>
 body{margin:0}[hidden]{display:none!important}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#161415);--ink:light-dark(#1a1516,#f6f1f1);--dim:light-dark(#665c5e,#b5a9ab);--box:light-dark(#f3f0f0,#272324);--line:light-dark(#8b8082,#7d7274);--red:#c8202b;--redtext:light-dark(#b31722,#ff8b8f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:light-dark(#fff,#161415);--ink:light-dark(#1a1516,#f6f1f1);--dim:light-dark(#665c5e,#b5a9ab);--box:light-dark(#f3f0f0,#272324);--line:light-dark(#8b8082,#7d7274);--red:#c8202b;--redtext:light-dark(#b31722,#ff8b8f)}
+:root[data-theme]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,Arial,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .wrap,.top{max-width:1080px;margin:auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}

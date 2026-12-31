@@ -87,7 +87,7 @@ body.touring{padding-bottom:70vh}
       <span class="u"><input id="dm" inputmode="decimal" aria-label="Design minutes"><span>min</span></span></div></fieldset>
     <div class="info" style="display:grid;gap:14px;margin-top:10px">
       <h2 style="margin:0">Save this quote</h2>
-      <div><label for="inv">Invoice number <small>4 digits, optional</small></label><input id="inv" inputmode="numeric" maxlength="4"></div>
+      <div><label for="inv">Invoice number <small>optional</small></label><input id="inv" maxlength="120" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
       <div><label for="name">Customer <small>optional</small></label><input id="name" maxlength="120"></div>
       <div><label for="car">Vehicle <small>optional</small></label><input id="car" maxlength="120"></div>
       <div><label for="part">Part <small>optional</small></label><input id="part" maxlength="300"></div>
@@ -192,7 +192,6 @@ $('form').onsubmit=async ev=>{
   ev.preventDefault();if(busy)return;
   const i=read(),t={inv:$('inv').value.trim(),name:$('name').value.trim(),car:$('car').value.trim(),part:$('part').value.trim()};
   if(!i.g&&!i.pmin&&!i.dmin)return say('msg','Enter a print time, grams or design time first.',true);
-  if(t.inv&&!/^\d{4}$/.test(t.inv))return say('msg','The invoice number needs 4 digits, or leave it blank.',true);
   if(!db)return say('msg','Saving isn\'t available right now. Make sure you\'re signed in to Claude, then reload.',true);
   const r=JSON.parse(JSON.stringify(R())),data={...i,...t,...price(i,r),rates:r,at:edit?edit.at:Date.now()};
   busy=true;$('save').disabled=true;say('msg','Saving…');
